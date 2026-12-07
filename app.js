@@ -21,6 +21,9 @@ const els = {
 };
 
 let state = load();
+// People ticked in the expense form. Kept outside the DOM so a new name is
+// included by default instead of coming in unticked.
+let selected = new Set(state.people);
 
 function load() {
   try {
@@ -114,6 +117,7 @@ function renderPeople() {
         .map((expense) => ({ ...expense, participants: expense.participants.filter((p) => p !== name) }))
         .filter((expense) => expense.participants.length);
       state.people = state.people.filter((person) => person !== name);
+      selected.delete(name);
       save();
       render();
     });
@@ -134,14 +138,20 @@ function renderForm() {
   });
   if (state.people.includes(previousPayer)) els.payer.value = previousPayer;
 
-  const checked = new Set(Array.from(els.expensePeople.querySelectorAll("input:checked")).map((input) => input.value));
+  selected = new Set([...selected].filter((name) => state.people.includes(name)));
+  if (!selected.size) selected = new Set(state.people);
+
   els.expensePeople.innerHTML = "";
   state.people.forEach((name) => {
     const label = document.createElement("label");
     const box = document.createElement("input");
     box.type = "checkbox";
     box.value = name;
-    box.checked = checked.size ? checked.has(name) : true;
+    box.checked = selected.has(name);
+    box.addEventListener("change", () => {
+      if (box.checked) selected.add(name);
+      else selected.delete(name);
+    });
     label.append(box, document.createTextNode(name));
     els.expensePeople.appendChild(label);
   });
@@ -238,6 +248,7 @@ els.personForm.addEventListener("submit", (event) => {
     return;
   }
   state.people.push(name);
+  selected.add(name);
   save();
   els.personName.value = "";
   els.expenseError.hidden = true;
@@ -249,7 +260,7 @@ els.expenseForm.addEventListener("submit", (event) => {
   const desc = els.desc.value.trim();
   const amount = Number(els.amount.value);
   const payer = els.payer.value;
-  const participants = Array.from(els.expensePeople.querySelectorAll("input:checked")).map((input) => input.value);
+  const participants = state.people.filter((name) => selected.has(name));
 
   if (!desc || !payer || !participants.length || !(amount > 0)) {
     showError("Add a description, an amount above zero, a payer and at least one person to split between.");
@@ -266,6 +277,7 @@ els.expenseForm.addEventListener("submit", (event) => {
   save();
   els.expenseError.hidden = true;
   els.expenseForm.reset();
+  selected = new Set(state.people);
   renderForm();
   render();
 });
