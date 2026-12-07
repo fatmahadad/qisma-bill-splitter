@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Qisma — Split Bills, Settle Up</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="top">
+  <div class="wrap top-inner">
+    <div class="brand">
+      <span class="mark">Q</span>
+      <div>
+        <h1>Qisma</h1>
+        <p class="sub">Split the bill, then settle it in the fewest transfers.</p>
+      </div>
+    </div>
+    <button id="reset" class="ghost" type="button">Start over</button>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="card">
+    <h2>1. Who is in?</h2>
+    <form id="person-form" class="inline">
+      <input id="person-name" type="text" placeholder="Name" maxlength="24" autocomplete="off">
+      <button class="primary" type="submit">Add person</button>
+    </form>
+    <div id="people" class="chips"></div>
+    <p id="people-empty" class="hint">Add at least two people to start splitting.</p>
+  </section>
+
+  <section class="card">
+    <h2>2. What did you spend?</h2>
+    <form id="expense-form" class="grid">
+      <label class="field">
+        <span>What for</span>
+        <input id="expense-desc" type="text" placeholder="Dinner" maxlength="40" required>
+      </label>
+      <label class="field">
+        <span>Amount (EGP)</span>
+        <input id="expense-amount" type="number" min="0.01" step="0.01" placeholder="0.00" required>
+      </label>
+      <label class="field">
+        <span>Paid by</span>
+        <select id="expense-payer"></select>
+      </label>
+      <div class="field wide">
+        <span>Split between</span>
+        <div id="expense-people" class="checks"></div>
+      </div>
+      <button class="primary" type="submit">Add expense</button>
+    </form>
+    <p id="expense-error" class="error" role="alert" hidden></p>
+  </section>
+
+  <section id="summary" class="card" hidden>
+    <h2>3. Who owes what</h2>
+    <ul id="balances" class="balances"></ul>
+    <h3>Settle up</h3>
+    <ul id="settlements" class="settlements"></ul>
+  </section>
+
+  <section id="history-card" class="card" hidden>
+    <h2>Expenses</h2>
+    <ul id="history" class="history"></ul>
+  </section>
+</main>
+
+<footer class="wrap"><p>Everything stays in this browser. Nothing is uploaded.</p></footer>
+<script src="app.js"></script>
+</body>
+</html>
